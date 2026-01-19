@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scelta DPI - Scenari di Lavoro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .game-container {
+            width: 800px;
+            height: 550px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left h1 {
+            font-size: 22px;
+            margin-bottom: 5px;
+        }
+
+        .header-left p {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-header {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+
+        .btn-header:hover {
+            background: white;
+            color: #667eea;
+        }
+
+        .content {
+            flex: 1;
+            padding: 10px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .scenario-section {
+            display: none;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .scenario-section.active {
+            display: flex;
+        }
+
+        .scenario-header {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .scenario-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .scenario-description {
+            font-size: 15px;
+            color: #64748b;
+            line-height: 1.5;
+            background: #f0f4ff;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .instruction {
+            text-align: center;
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .dpi-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 10px;
+            flex: 1;
+        }
+
+        .dpi-card {
+            background: white;
+            border: 3px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            user-select: none;
+        }
+
+        .dpi-card:hover {
+            border-color: #667eea;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .dpi-card.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .dpi-icon {
+            font-size: 30px;
+            margin-bottom: 5px;
+        }
+
+        .dpi-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .selection-counter {
+            text-align: center;
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .selection-counter .count {
+            color: #667eea;
+            font-size: 15px;
+        }
+
+        .btn-continue {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            align-self: center;
+        }
+
+        .btn-continue:hover:not(:disabled) {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-continue:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .results {
+            display: none;
+            text-align: center;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .results.show {
+            display: flex;
+        }
+
+        .results h2 {
+            font-size: 17px;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .score-circle {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 10px 0;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .score-text {
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .results-message {
+            font-size: 16px;
+            color: #64748b;
+            margin-bottom: 25px;
+            line-height: 1.6;
+            max-width: 600px;
+        }
+
+        .results-details {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .scenario-result {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .scenario-result:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .scenario-result-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .dpi-result-list {
+            font-size: 13px;
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .dpi-correct {
+            color: #10b981;
+        }
+
+        .dpi-wrong {
+            color: #ef4444;
+        }
+
+        .results-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn-restart, .btn-back-course {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-restart {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-restart:hover {
+            background: #5568d3;
+        }
+
+        .btn-back-course {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-back-course:hover {
+            background: #7f8c8d;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <div class="header-left">
+                <h1>🦺 Scelta DPI per Scenari di Lavoro</h1>
+                <p>UD3 - Dispositivi di Protezione Individuale</p>
+            </div>
+            <div class="header-buttons">
+                <button class="btn-header" onclick="resetGame()">🔄 Ricomincia</button>
+                <button class="btn-back-course" onclick="window.close()">← Torna al Corso</button>
+            </div>
+        </div>
+
+        <div class="content" id="gameContent">
+            <!-- SCENARIO 1 -->
+            <div class="scenario-section active" id="scenario1">
+                <div class="scenario-header">
+                    <div class="scenario-title">📍 Scenario 1 di 2</div>
+                    <div class="scenario-description">
+                        <strong>Situazione:</strong> Stai per effettuare la pulizia approfondita dei bagni utilizzando candeggina e altri disinfettanti chimici. Dovrai pulire sanitari, pavimenti e superfici.
+                    </div>
+                </div>
+
+                <div class="instruction">
+                    💡 Seleziona esattamente 3 DPI necessari per questa attività
+                </div>
+
+                <div class="selection-counter">
+                    Selezionati: <span class="count" id="count1">0</span>/3
+                </div>
+
+                <div class="dpi-grid" id="grid1"></div>
+
+                <button class="btn-continue" id="btn1" onclick="goToScenario2()" disabled>
+                    Avanti ➔
+                </button>
+            </div>
+
+            <!-- SCENARIO 2 -->
+            <div class="scenario-section" id="scenario2">
+                <div class="scenario-header">
+                    <div class="scenario-title">📍 Scenario 2 di 2</div>
+                    <div class="scenario-description">
+                        <strong>Situazione:</strong> Devi svuotare i bidoni dei rifiuti dall'edificio, compresa la raccolta dei sacchi dalla zona di stoccaggio temporaneo. I bidoni contengono rifiuti misti.
+                    </div>
+                </div>
+
+                <div class="instruction">
+                    💡 Seleziona esattamente 3 DPI necessari per questa attività
+                </div>
+
+                <div class="selection-counter">
+                    Selezionati: <span class="count" id="count2">0</span>/3
+                </div>
+
+                <div class="dpi-grid" id="grid2"></div>
+
+                <button class="btn-continue" id="btn2" onclick="showResults()" disabled>
+                    Completa ✓
+                </button>
+            </div>
+
+            <!-- RESULTS -->
+            <div class="results" id="results">
+                <h2>🎉 Attività Completata!</h2>
+                <div class="score-circle">
+                    <div class="score-text" id="finalScore">0/6</div>
+                </div>
+                <div class="results-message" id="resultsMessage"></div>
+                
+                <div class="results-details">
+                    <div class="scenario-result">
+                        <div class="scenario-result-title">Scenario 1: Pulizia bagni con candeggina</div>
+                        <div class="dpi-result-list" id="result1"></div>
+                    </div>
+                    <div class="scenario-result">
+                        <div class="scenario-result-title">Scenario 2: Svuotamento bidoni rifiuti</div>
+                        <div class="dpi-result-list" id="result2"></div>
+                    </div>
+                </div>
+
+               
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const dpiList = [
+            { id: 'guanti-nitrile', name: 'Guanti in nitrile', icon: '🧤' },
+            { id: 'guanti-monouso', name: 'Guanti monouso', icon: '🧤' },
+            { id: 'occhiali', name: 'Occhiali protettivi', icon: '🥽' },
+            { id: 'mascherina', name: 'Mascherina FFP2', icon: '😷' },
+            { id: 'scarpe', name: 'Scarpe antiscivolo', icon: '👟' },
+            { id: 'camice', name: 'Camice/Grembiule', icon: '🦺' }
+        ];
+
+        const correctAnswers = {
+            scenario1: ['guanti-nitrile', 'occhiali', 'mascherina'],
+            scenario2: ['guanti-monouso', 'scarpe', 'camice']
+        };
+
+        let selections = {
+            scenario1: [],
+            scenario2: []
+        };
+
+        function initGame() {
+            renderDPIGrid('grid1', 'scenario1');
+            renderDPIGrid('grid2', 'scenario2');
+        }
+
+        function renderDPIGrid(gridId, scenario) {
+            const grid = document.getElementById(gridId);
+            grid.innerHTML = '';
+
+            dpiList.forEach(dpi => {
+                const card = document.createElement('div');
+                card.className = 'dpi-card';
+                card.dataset.dpiId = dpi.id;
+                card.dataset.scenario = scenario;
+                
+                card.innerHTML = `
+                    <div class="dpi-icon">${dpi.icon}</div>
+                    <div class="dpi-name">${dpi.name}</div>
+                `;
+
+                card.onclick = () => toggleDPI(card, scenario);
+                grid.appendChild(card);
+            });
+        }
+
+        function toggleDPI(card, scenario) {
+            const dpiId = card.dataset.dpiId;
+            const selected = selections[scenario];
+
+            if (selected.includes(dpiId)) {
+                // Deseleziona
+                const index = selected.indexOf(dpiId);
+                selected.splice(index, 1);
+                card.classList.remove('selected');
+            } else {
+                // Seleziona (max 3)
+                if (selected.length < 3) {
+                    selected.push(dpiId);
+                    card.classList.add('selected');
+                }
+            }
+
+            updateCounter(scenario);
+        }
+
+        function updateCounter(scenario) {
+            const count = selections[scenario].length;
+            const countId = scenario === 'scenario1' ? 'count1' : 'count2';
+            const btnId = scenario === 'scenario1' ? 'btn1' : 'btn2';
+
+            document.getElementById(countId).textContent = count;
+            document.getElementById(btnId).disabled = count !== 3;
+        }
+
+        function goToScenario2() {
+            document.getElementById('scenario1').classList.remove('active');
+            document.getElementById('scenario2').classList.add('active');
+        }
+
+        function showResults() {
+            // Calcola punteggio
+            let correctCount = 0;
+
+            // Scenario 1
+            const correct1 = selections.scenario1.filter(dpi => 
+                correctAnswers.scenario1.includes(dpi)
+            ).length;
+            correctCount += correct1;
+
+            // Scenario 2
+            const correct2 = selections.scenario2.filter(dpi => 
+                correctAnswers.scenario2.includes(dpi)
+            ).length;
+            correctCount += correct2;
+
+            // Mostra risultati
+            document.getElementById('finalScore').textContent = `${correctCount}/6`;
+            
+            let message = '';
+            if (correctCount === 6) {
+                message = '🌟 Perfetto! Hai scelto tutti i DPI corretti per entrambi gli scenari. Ottima conoscenza della sicurezza!';
+            } else if (correctCount >= 4) {
+                message = '👍 Buon lavoro! Hai fatto alcune scelte corrette, ma rivedi i DPI necessari per proteggere completamente la tua sicurezza.';
+            } else {
+                message = '📚 Continua a studiare! È importante conoscere i DPI giusti per ogni situazione di lavoro per proteggerti dai rischi.';
+            }
+            document.getElementById('resultsMessage').textContent = message;
+
+            // Dettagli scenario 1
+            let result1HTML = '';
+            selections.scenario1.forEach(dpiId => {
+                const dpi = dpiList.find(d => d.id === dpiId);
+                const isCorrect = correctAnswers.scenario1.includes(dpiId);
+                const className = isCorrect ? 'dpi-correct' : 'dpi-wrong';
+                const icon = isCorrect ? '✓' : '✗';
+                result1HTML += `<div class="${className}">${icon} ${dpi.name}</div>`;
+            });
+            document.getElementById('result1').innerHTML = result1HTML;
+
+            // Dettagli scenario 2
+            let result2HTML = '';
+            selections.scenario2.forEach(dpiId => {
+                const dpi = dpiList.find(d => d.id === dpiId);
+                const isCorrect = correctAnswers.scenario2.includes(dpiId);
+                const className = isCorrect ? 'dpi-correct' : 'dpi-wrong';
+                const icon = isCorrect ? '✓' : '✗';
+                result2HTML += `<div class="${className}">${icon} ${dpi.name}</div>`;
+            });
+            document.getElementById('result2').innerHTML = result2HTML;
+
+            // Nascondi game, mostra results
+            document.getElementById('scenario2').classList.remove('active');
+            document.getElementById('results').classList.add('show');
+        }
+
+        function resetGame() {
+            selections = {
+                scenario1: [],
+                scenario2: []
+            };
+
+            document.getElementById('results').classList.remove('show');
+            document.getElementById('scenario2').classList.remove('active');
+            document.getElementById('scenario1').classList.add('active');
+
+            initGame();
+            updateCounter('scenario1');
+            updateCounter('scenario2');
+        }
+
+        window.onload = initGame;
+    </script>
+</body>
+</html>
